@@ -16,10 +16,13 @@
 - `yarn` - установит все зависимости.
 - `yarn start` - запускает приложение в режиме разработки.
 - `yarn build` - собирает файлы проекта в один каталог.
+- `yarn type:check` - проверяет типы TypeScript без сборки.
 - `yarn lint` - запускает ESLint для проверки ts,tsx файлов.
 - `yarn format` - запускает Prettier для форматирования ts,tsx файлов.
+- `yarn format:check` - проверяет форматирование Prettier без изменения файлов.
 - `yarn test` - запускает Jest для тестирования JavaScript.
 - `yarn audit` - проверяет зависимости проекта на наличие уязвимостей.
+- `yarn run check` - запускает всех проверок параллельно через `concurrently`.
 
 ### <a name="docker"></a> 🐳 Развертывание проекта в Docker:
 
@@ -30,10 +33,13 @@
 - `docker compose run --rm node yarn`
 - `docker compose up`
 
-3. `docker compose run --rm node yarn lint` — Запуск ESLint.
-4. `docker compose run --rm node yarn format` — Запуск Prettier.
-5. `docker compose run --rm node yarn test` — Запуск Jest.
-6. `docker compose run --rm node yarn audit` — Запуск Audit.
+3. `docker compose run --rm node yarn type:check` — Проверка типов TypeScript.
+4. `docker compose run --rm node yarn lint` — Запуск ESLint.
+5. `docker compose run --rm node yarn format` — Запуск Prettier.
+6. `docker compose run --rm node yarn format:check` — Проверка форматирования Prettier.
+7. `docker compose run --rm node yarn test` — Запуск Jest.
+8. `docker compose run --rm node yarn audit` — Запуск Audit.
+9. `docker compose run --rm node yarn run check` — Запуск всех проверок параллельно.
 
 ### <a name="result"></a> 🎉 Результат:
 
