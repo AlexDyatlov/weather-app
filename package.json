@@ -55,6 +55,7 @@
   },
   "resolutions": {
     "form-data": "^4.0.6",
-    "**/babel-plugin-istanbul/**/minimatch": "^3.1.4"
+    "**/babel-plugin-istanbul/**/minimatch": "^3.1.4",
+    "brace-expansion": "^5.0.8"
   }
 }
