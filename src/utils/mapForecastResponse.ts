@@ -112,9 +112,7 @@ export function mapWeeklyForecast(raw: IOpenMeteoForecastResponse): { daily: IWe
 
     const weekWeather: IWeekWeather = {
       dt: date,
-      clouds: Math.round(
-        average(hourlyIndices.map((index) => hourly.cloud_cover[index]))
-      ),
+      clouds: Math.round(average(hourlyIndices.map((index) => hourly.cloud_cover[index]))),
       humidity: Math.round(
         average(hourlyIndices.map((index) => hourly.relative_humidity_2m[index]))
       ),
