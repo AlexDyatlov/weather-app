@@ -23,13 +23,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ item, children, visible, 
         onClick={onToggle}
       >
         <span className="inline-block font-medium">{displayDate(item.dt)}</span>
-        <img
-          src={`https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png`}
-          width="50"
-          height="50"
-          alt="Иконка погоды"
-          aria-hidden="true"
-        />
+        <SvgIcon name={item.weather[0].icon} size="50" />
         {Math.round(item.temp.max)} / {Math.round(item.temp.min)}°C
         <SvgIcon
           className={cs('ml-auto transition-transform duration-300 ease-in-out', {

@@ -1,4 +1,5 @@
 import Title from '../../common/title/title';
+import SvgIcon from '../../common/svgIcon/svgIcon';
 
 import { displayFullDate } from '../../../utils/displayDate';
 
@@ -23,12 +24,7 @@ const CurrentWeather = ({ ...rest }: ICurrentWeather) => {
             </span>
           </p>
           <div className="h-12 w-12">
-            <img
-              className="object-cover"
-              src={`https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`}
-              aria-hidden="true"
-              alt="Иконка погоды"
-            />
+            <SvgIcon className="h-full w-full" name={data.weather[0].icon} size="48" />
           </div>
         </div>
         <div className="mb-2 text-lg">

@@ -1,86 +1,55 @@
 # CLAUDE.md
 
-Этот файл содержит инструкции для Claude Code (claude.ai/code) при работе с кодом в этом репозитории.
+Этот файл содержит инструкции для Claude Code (claude.ai/code) при работе с кодом в данном репозитории.
 
-## Проект
+## Обзор проекта
 
-Одностраничное приложение погоды на React + TypeScript (Vite). Получает текущую погоду и
-прогноз на 7 дней с API OpenWeatherMap, с поиском города (автодополнение через геокодинг)
-и геолокацией браузера как источником координат по умолчанию.
+Приложение прогноза погоды на React + TypeScript (Vite), использующее API Open-Meteo. Пользователь ищет город (или использует геолокацию браузера) и видит текущую погоду, а также аккордеон с прогнозом на 7 дней вперёд. Текст интерфейса и сообщения об ошибках — на русском языке.
 
 ## Команды
 
-Менеджер пакетов — Yarn (yarn.lock закоммичен; не используйте npm/pnpm).
+Пакетный менеджер — Yarn (в репозитории есть yarn.lock).
 
 - `yarn` — установка зависимостей
-- `yarn start` — dev-сервер (Vite, порт из переменной `VITE_PORT`, по умолчанию 8080)
-- `yarn build` — проверка типов (`tsc`), затем продакшн-сборка
-- `yarn preview` — предпросмотр продакшн-сборки
-- `yarn lint` — ESLint по каталогу `src` (`ts`/`tsx`), предупреждения не допускаются (`--max-warnings 0`)
-- `yarn format` — форматирование Prettier по `**/*.{ts,tsx}`
-- `yarn test` — Jest (ts-jest + jsdom)
-  - Один файл: `yarn test path/to/File.test.tsx`
-  - Один тест по имени: `yarn test -t "test name"`
-- `yarn audit` — проверка зависимостей на уязвимости
+- `yarn start` — запуск dev-сервера (Vite, порт берётся из переменной окружения `VITE_PORT`, по умолчанию 8080)
+- `yarn build` — проверка типов (`tsc`), затем production-сборка
+- `yarn lint` — ESLint по каталогу `src` (файлы `.ts`/`.tsx`), предупреждения не допускаются (`--max-warnings 0`)
+- `yarn format` — форматирование Prettier по всем файлам `.ts`/`.tsx`
+- `yarn test` — запуск тестов Jest
+- `yarn test <pattern>` — запуск одного тестового файла/набора, например `yarn test textField` или `yarn test -t "test name"`
 
-Docker (dev-контейнер, дублирует команды выше): `docker compose build`, затем
-`docker compose run --rm node yarn`, `docker compose up`. Те же `yarn <script>` команды
-выполняются через `docker compose run --rm node yarn <script>`.
+Docker (dev-режим, дублирует команды yarn выше внутри контейнера):
+- `docker compose build`
+- `docker compose run --rm node yarn`
+- `docker compose up`
+- `docker compose run --rm node yarn lint|format|test`
 
 ### Настройка окружения
 
-Скопируйте `.env.example` в `.env` и укажите в `VITE_API_KEY` действующий ключ
-OpenWeatherMap API — приложение обращается к OpenWeatherMap напрямую с клиента, используя
-этот ключ, поэтому без него ничего не работает. `EXPOSE_PORT`/`VITE_PORT` управляют
-пробросом порта в Docker.
+Скопировать `.env.example` в `.env`. API-ключ не требуется — Open-Meteo бесплатен и не запрашивает регистрацию. В `.env.example` заданы `EXPOSE_PORT`/`VITE_PORT`, используемые Docker'ом.
 
 ## Архитектура
 
-**Поток данных централизован в `src/App.tsx`** — нет ни библиотеки для управления
-состоянием, ни роутинга; App.tsx владеет практически всем состоянием (координаты, текст
-поиска, полученные данные погоды, состояние dropdown/аккордеона) и передаёт его вниз через
-пропсы. При изменении поведения приложения начинайте отсюда.
+**Поток данных централизован в `src/App.tsx`.** Библиотека управления состоянием и роутер отсутствуют — всё состояние верхнего уровня (текст поиска, координаты, текущая погода, прогноз на неделю, состояние выпадающего списка/аккордеона, ошибки) хранится в `App.tsx` через `useState`/`useEffect`/`useRef` и передаётся вниз через пропсы. При изменении потока данных в первую очередь нужно смотреть в `App.tsx`.
 
-- Координаты приходят либо из `useGeoLocation` (Geolocation API браузера, используется при
-  загрузке), либо из города, выбранного в выпадающем списке поиска (геокодинг через
-  `coordinatesService`), который переопределяет геолокацию через `selectedCoordinates`.
-- Поле поиска города дебаунсится через `useDebounce` (500 мс) перед отправкой запроса
-  геокодинга; есть ref с `AbortController` для отмены при повторном срабатывании эффекта.
-- Как только координаты известны, выполняются два независимых запроса: текущая погода
-  (`weatherService`, `data/2.5/weather`) и недельный прогноз (`weatherForWeekService`,
-  `data/2.5/onecall`).
+**Сервисы (`src/services/`)** — тонкие асинхронные обёртки над Axios:
+- `http.service.ts` создаёт три экземпляра Axios с `baseURL` из `src/config.json` — по одному на каждый домен Open-Meteo/BigDataCloud (`forecastHttpService`, `geocodingHttpService`, `reverseGeocodingHttpService`); единого `baseURL`, как раньше у OWM, больше нет.
+- `weather.service.ts` — один запрос к `v1/forecast` (Open-Meteo), который отдаёт текущую погоду и прогноз на 7 дней (`current`+`hourly`+`daily`) за один HTTP-вызов; отдельного сервиса для недельного прогноза больше нет.
+- `coordinates.service.ts` — геокодинг города по имени (`v1/search`), мапит ответ Open-Meteo (`results[]`, `latitude/longitude`, `country_code`) в существующий формат `ICity` (`lat/lon`, `country`).
+- `reverseGeocoding.service.ts` — обратное геокодирование координат в имя города/страны через BigDataCloud (нужно, т.к. у Open-Meteo `v1/forecast` не возвращает имя города для введённых координат); вызывается в `App.tsx` только при автогеолокации, не при ручном выборе из `Dropdown`.
+- Каждый сервис предоставляет метод `get(payload)`, который добавляет query-строку, собранную вызывающим кодом. Query-строки (без ключей — Open-Meteo и BigDataCloud бесплатны и keyless) собираются вручную в `App.tsx`, а не внутри сервисов.
+- `src/utils/mapForecastResponse.ts` преобразует сырой ответ `v1/forecast` в типы `ICurrentWeather`/`IWeekWeather`, включая агрегацию часовых данных (`hourly`) в утро/день/вечер/ночь для каждого дня. `src/utils/weatherCode.ts` мапит числовой WMO `weather_code` в русское описание и имя SVG-иконки из `public/sprite.svg`.
 
-**Сервисы** (`src/services/`) — тонкие обёртки над общим экземпляром axios
-(`http.service.ts`, базовый URL из `src/config.json`). Каждый сервис просто добавляет
-префикс одного эндпоинта OpenWeatherMap (`geo/1.0/direct`, `data/2.5/weather`,
-`data/2.5/onecall`) и возвращает `response.data`. API-ключ и параметры запроса собираются
-как строки запроса прямо в `App.tsx` (а не в сервисах) и передаются как строка `payload`.
+**Кастомные хуки (`src/hooks/`)**:
+- `useGeoLocation` оборачивает Geolocation API браузера, возвращает `{ coordinates, error }` и принимает `selectedCoordinates`, чтобы ручной выбор города пользователем мог переопределить местоположение устройства.
+- `useDebounce` добавляет задержку (debounce, 500 мс) для поля поиска города перед запросом координат.
 
-**Компоненты разделены на две папки** по соглашению:
-- `src/components/common/` — универсальные переиспользуемые UI-примитивы (TextField,
-  Dropdown, Container, Title, Alert, AccordionItem, SvgIcon), не привязанные к погодной
-  тематике.
-- `src/components/ui/` — компоненты отображения погодного домена (CurrentWeather,
-  Description, FullDescriptionWeather), рендерящие типизированные данные погоды.
+**Компоненты (`src/components/`)** разделены на два уровня:
+- `common/` — универсальные, переиспользуемые презентационные UI-примитивы (Container, Title, TextField, Dropdown, Alert/AlertMessage, AccordionItem, SvgIcon).
+- `ui/` — компоненты отображения погоды, специфичные для предметной области (CurrentWeather, Description, FullDescriptionWeather), которые напрямую используют форму данных API погоды.
 
-Типы для форматов API находятся в `src/@types/*.interface.ts` (один файл на формат: city,
-currentWeather, weekWeather, temperature) и импортируются напрямую — без центрального
-экспорта.
+**Типы (`src/@types/`)** (`ICity`, `ICurrentWeather`, `IWeekWeather`, `ITemperature`) описывают внутреннюю форму данных приложения, используемую компонентами; сырой ответ Open-Meteo в них не совпадает напрямую и приводится к этой форме в `mapForecastResponse.ts`/сервисах геокодинга — их нужно проверять при изменении формата ответа API или логики маппинга.
 
-Стилизация через Tailwind (конфиг в `tailwind.config.js`); условные классы задаются через
-пакет `classnames` (импортируется как `cs`).
+## Тестирование
 
-## Соглашения по тестам
-
-Тесты располагаются рядом с компонентом/утилитой, которую они покрывают (например,
-`textField/TextField.test.tsx` рядом с `textField.tsx`), используется
-`@testing-library/react` + `jest-dom`. У некоторых компонентов есть закоммиченные
-Jest-снапшоты (`__snapshots__/*.snap`) — проверяйте, нужно ли обновить снапшот
-(`yarn test -u`), вместо ручного редактирования файла `.snap`.
-
-## Стиль кода (обеспечивается ESLint/Prettier, а не только соглашением)
-
-- Одинарные кавычки, обязательные точки с запятой, отступ 2 пробела.
-- Базовая конфигурация ESLint — `standard` + рекомендованные конфиги React/TypeScript/
-  react-hooks; lint запускается с `--max-warnings 0`, поэтому предупреждения линтера
-  приводят к падению проверки `build`/аналога CI.
+Jest + `ts-jest` + `jest-environment-jsdom`, с использованием React Testing Library (`@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` через `jest.setup.ts`). Тестовые файлы располагаются рядом с покрываемым кодом (например, `src/components/common/textField/TextField.test.tsx`, `src/utils/DisplayDate.test.ts`) и включают как unit-, так и snapshot-тесты (см. `fullDescriptionWeather/__snapshots__/`).

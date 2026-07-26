@@ -2,12 +2,26 @@ import axios from 'axios';
 
 import configFile from '../config.json';
 
-const http = axios.create({
-  baseURL: configFile.apiEndpoint
+const forecastHttp = axios.create({
+  baseURL: configFile.forecastEndpoint
 });
 
-const httpService = {
-  get: http.get
+const geocodingHttp = axios.create({
+  baseURL: configFile.geocodingEndpoint
+});
+
+const reverseGeocodingHttp = axios.create({
+  baseURL: configFile.reverseGeocodingEndpoint
+});
+
+export const forecastHttpService = {
+  get: forecastHttp.get
 };
 
-export default httpService;
+export const geocodingHttpService = {
+  get: geocodingHttp.get
+};
+
+export const reverseGeocodingHttpService = {
+  get: reverseGeocodingHttp.get
+};

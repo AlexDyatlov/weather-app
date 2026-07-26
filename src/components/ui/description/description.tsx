@@ -13,8 +13,8 @@ const Description = () => {
         <div>
           <p>
             В основе приложения — онлайн сервис{' '}
-            <span className="inline-block font-semibold">OpenWeatherMap</span>, который
-            предоставляет API для доступа к&nbsp;данным о&nbsp;текущей погоде, прогнозам.
+            <span className="inline-block font-semibold">Open-Meteo</span>, который предоставляет
+            API для доступа к&nbsp;данным о&nbsp;текущей погоде, прогнозам.
           </p>
           <p>
             Также подключен <span className="inline-block font-semibold">Geocoding API</span>,

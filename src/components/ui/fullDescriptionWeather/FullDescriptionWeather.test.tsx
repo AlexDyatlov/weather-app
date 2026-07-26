@@ -4,9 +4,9 @@ import FullDescriptionWeather from './fullDescriptionWeather';
 import { IWeekWeather } from '../../../@types/weekWeather.interface';
 
 const mockFullDescriptionWeatherData: IWeekWeather = {
-  dt: '1722456000',
+  dt: '2026-07-31',
   clouds: 58,
-  weather: [{ description: 'облачно с прояснениями', icon: '04d' }],
+  weather: [{ description: 'облачно с прояснениями', icon: 'weather-cloudy' }],
   humidity: 79,
   wind_speed: 2.69,
   temp: {

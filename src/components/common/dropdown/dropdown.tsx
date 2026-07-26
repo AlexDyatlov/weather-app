@@ -8,7 +8,7 @@ import Title from '../title/title';
 interface DropdownProps {
   show: boolean;
   options: ICity[];
-  onGetPosition: (target: { lat: number; long: number }) => void;
+  onGetPosition: (target: { lat: number; long: number; name: string; country: string }) => void;
 }
 
 const Dropdown = forwardRef(
@@ -30,7 +30,14 @@ const Dropdown = forwardRef(
                 <button
                   className="flex w-full items-center gap-2 px-[18px] py-2 transition-colors duration-300 ease-in-out hover:bg-slate-200"
                   type="button"
-                  onClick={() => onGetPosition({ lat: item.lat, long: item.lon })}
+                  onClick={() =>
+                    onGetPosition({
+                      lat: item.lat,
+                      long: item.lon,
+                      name: item.name,
+                      country: item.country
+                    })
+                  }
                 >
                   {item.name}, {item.country}
                   <img

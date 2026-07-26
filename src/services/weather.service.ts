@@ -1,10 +1,10 @@
-import httpService from './http.service';
+import { forecastHttpService } from './http.service';
 
-const weatherEndpoint = 'data/2.5/weather/';
+const weatherEndpoint = 'v1/forecast';
 
 const weatherService = {
   get: async (payload: string) => {
-    const { data } = await httpService.get(weatherEndpoint + payload);
+    const { data } = await forecastHttpService.get(weatherEndpoint + payload);
     return data;
   }
 };

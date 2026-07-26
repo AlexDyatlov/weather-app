@@ -1,6 +1,15 @@
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function toLocalDate(timestamp: string) {
+  // Строки вида "YYYY-MM-DD" JS парсит как UTC-полночь, из-за чего в поясах западнее
+  // UTC дата на экране может сместиться на день назад. Принудительно парсим как локальное время.
+  return DATE_ONLY_PATTERN.test(timestamp)
+    ? new Date(`${timestamp}T00:00:00`)
+    : new Date(timestamp);
+}
+
 function isValidTimestamp(timestamp: string) {
-  const date = new Date(+timestamp);
-  return !isNaN(date.getTime());
+  return !isNaN(toLocalDate(timestamp).getTime());
 }
 
 export function displayFullDate(timestamp: string) {
@@ -8,7 +17,7 @@ export function displayFullDate(timestamp: string) {
     return 'Некорректный timestamp';
   }
 
-  const date = new Date(+timestamp);
+  const date = toLocalDate(timestamp);
   const options: Intl.DateTimeFormatOptions = {
     month: 'long',
     day: 'numeric',
@@ -25,7 +34,7 @@ export function displayDate(timestamp: string) {
     return 'Некорректный timestamp';
   }
 
-  const date = new Date(+timestamp);
+  const date = toLocalDate(timestamp);
   const options: Intl.DateTimeFormatOptions = {
     month: 'long',
     day: 'numeric',

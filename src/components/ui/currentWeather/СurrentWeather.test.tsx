@@ -4,19 +4,19 @@ import CurrentWeather from './currentWeather';
 import { ICurrentWeather } from '../../../@types/currentWeather.interface';
 
 const mockInitialWeatherData: ICurrentWeather = {
-  dt: '1722200244',
+  dt: '2026-07-28T15:30',
   name: 'Сан-Франциско',
   sys: { country: 'US' },
-  weather: [{ description: 'небольшая облачность', icon: '02d' }],
+  weather: [{ description: 'небольшая облачность', icon: 'weather-partly-cloudy-day' }],
   clouds: { all: 16 },
   main: { humidity: 71, temp: 20.7 }
 };
 
 const mockUpdatedWeatherData: ICurrentWeather = {
-  dt: '1722267067',
+  dt: '2026-07-29T09:15',
   name: 'Сан-Франциско',
   sys: { country: 'US' },
-  weather: [{ description: 'облачно с прояснениями', icon: '04d' }],
+  weather: [{ description: 'облачно с прояснениями', icon: 'weather-cloudy' }],
   clouds: { all: 75 },
   main: { humidity: 90, temp: 14.4 }
 };

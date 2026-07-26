@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import weatherService from './services/weather.service';
 import coordinatesService from './services/coordinates.service';
-import weatherForWeekService from './services/weatherForWeek.service';
+import reverseGeocodingService from './services/reverseGeocoding.service';
 
 import useGeoLocation from './hooks/useGeoLocation';
 import useDebounce from './hooks/useDebounce';
+
+import { mapCurrentWeather, mapWeeklyForecast } from './utils/mapForecastResponse';
 
 import { ICity } from './@types/city.interface';
 import { IWeekWeather } from './@types/weekWeather.interface';
@@ -31,6 +33,7 @@ function App() {
   const [dataWeek, setDataWeek] = useState<{ daily: IWeekWeather[] }>();
   const [errorData, setErrorData] = useState<string | null>(null);
   const [location, setLocation] = useState<ICity[]>();
+  const [selectedCityLabel, setSelectedCityLabel] = useState<{ name: string; country: string }>();
   const { coordinates, error } = useGeoLocation({ selectedCoordinates: getCoordinates });
   const [accordion, setAccordion] = useState(0);
   const [showPopUp, setShowPopUp] = useState(false);
@@ -38,12 +41,15 @@ function App() {
   const controllerRef = useRef<AbortController | null>();
   const popUpRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const coordinatesParams = `?q=${city.city}&limit=5&appid=${import.meta.env.VITE_API_KEY}`;
-  const weatherParamsCommon = `&units=metric&lang=ru&exclude=alerts,minutely,hourly&appid=${
-    import.meta.env.VITE_API_KEY
-  }`;
-  const weatherParams = `?lat=${coordinates.lat}&lon=${coordinates.long}${weatherParamsCommon}`;
   const searchCity = useDebounce(city.city, 500);
+  const coordinatesParams = `?name=${searchCity}&count=5&language=ru&format=json`;
+  const weatherParamsCommon =
+    '&timezone=auto&forecast_days=7&temperature_unit=celsius&wind_speed_unit=ms' +
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,wind_speed_10m_max' +
+    '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,cloud_cover';
+  const weatherParams = `?latitude=${coordinates.lat}&longitude=${coordinates.long}${weatherParamsCommon}`;
+  const reverseGeocodingParams = `?latitude=${coordinates.lat}&longitude=${coordinates.long}&localityLanguage=ru`;
 
   controllerRef.current = new AbortController();
 
@@ -56,8 +62,14 @@ function App() {
     controllerRef.current = null;
   }, [coordinatesParams]);
 
-  const handleGetPositionCity = (target: { lat: number; long: number }) => {
-    setGetCoordinates(target);
+  const handleGetPositionCity = (target: {
+    lat: number;
+    long: number;
+    name: string;
+    country: string;
+  }) => {
+    setGetCoordinates({ lat: target.lat, long: target.long });
+    setSelectedCityLabel({ name: target.name, country: target.country });
     setShowPopUp(false);
   };
 
@@ -81,10 +93,19 @@ function App() {
     const fetchData = async () => {
       try {
         if (coordinates.lat && coordinates.long) {
-          const content = await weatherService.get(weatherParams);
-          const contentWeatherWeek = await weatherForWeekService.get(weatherParams);
-          setData(content);
-          setDataWeek(contentWeatherWeek);
+          const raw = await weatherService.get(weatherParams);
+          const currentWeather = mapCurrentWeather(raw);
+
+          const cityLabel = getCoordinates
+            ? selectedCityLabel
+            : await reverseGeocodingService.get(reverseGeocodingParams);
+
+          setData({
+            ...currentWeather,
+            name: cityLabel?.name ?? '',
+            sys: { country: cityLabel?.country ?? '' }
+          });
+          setDataWeek(mapWeeklyForecast(raw));
         }
       } catch (error) {
         if (error instanceof Error) {
@@ -94,13 +115,13 @@ function App() {
     };
 
     fetchData();
-  }, [coordinates, getCoordinates, weatherParams]);
+  }, [coordinates, getCoordinates, weatherParams, reverseGeocodingParams, selectedCityLabel]);
 
   useEffect(() => {
-    if (searchCity || city.city.trim().length < 0) handleGetCities();
+    if (searchCity) handleGetCities();
 
     return controllerRef.current?.abort();
-  }, [searchCity, city.city, handleGetCities]);
+  }, [searchCity, handleGetCities]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
