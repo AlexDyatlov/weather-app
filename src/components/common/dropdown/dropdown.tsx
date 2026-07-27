@@ -8,7 +8,7 @@ import Title from '../title/title';
 interface DropdownProps {
   show: boolean;
   options: ICity[];
-  onGetPosition: (target: { lat: number; long: number; name: string; country: string }) => void;
+  onGetPosition: (target: ICity) => void;
 }
 
 const Dropdown = forwardRef(
@@ -25,23 +25,16 @@ const Dropdown = forwardRef(
       >
         {options.length > 0 ? (
           <ul className="w-full">
-            {options.map((item, index) => (
-              <li key={index}>
+            {options.map((item) => (
+              <li key={`${item.lat}-${item.lon}-${item.name}`}>
                 <button
                   className="flex w-full items-center gap-2 px-[18px] py-2 transition-colors duration-300 ease-in-out hover:bg-slate-200"
                   type="button"
-                  onClick={() =>
-                    onGetPosition({
-                      lat: item.lat,
-                      long: item.lon,
-                      name: item.name,
-                      country: item.country
-                    })
-                  }
+                  onClick={() => onGetPosition(item)}
                 >
                   {item.name}, {item.country}
                   <img
-                    src={`https://openweathermap.org/images/flags/${item.country.toLowerCase()}.png`}
+                    src={`https://flagcdn.com/w20/${item.country.toLowerCase()}.png`}
                     alt="Флаг страны"
                   />
                 </button>

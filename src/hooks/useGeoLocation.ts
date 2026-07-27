@@ -2,17 +2,19 @@ import { useEffect, useState } from 'react';
 
 export interface ICoordinates {
   lat: null | number;
-  long: null | number;
+  lon: null | number;
 }
 
 interface IUseGeoLocationOptions {
   selectedCoordinates?: ICoordinates;
 }
 
+const DEFAULT_COORDINATES: ICoordinates = { lat: null, lon: null };
+
 export default function useGeoLocation({
-  selectedCoordinates = { lat: null, long: null }
+  selectedCoordinates = DEFAULT_COORDINATES
 }: IUseGeoLocationOptions) {
-  const [coordinates, setCoordinates] = useState<ICoordinates>(selectedCoordinates);
+  const [geoCoordinates, setGeoCoordinates] = useState<ICoordinates>(DEFAULT_COORDINATES);
   const [error, setError] = useState<string | null>(null);
   const geolocationAPI = navigator.geolocation;
 
@@ -24,7 +26,7 @@ export default function useGeoLocation({
 
     function handleSuccess(position: GeolocationPosition) {
       const { latitude, longitude } = position.coords;
-      setCoordinates({ lat: latitude, long: longitude });
+      setGeoCoordinates({ lat: latitude, lon: longitude });
     }
 
     function handleError(error: GeolocationPositionError) {
@@ -34,11 +36,10 @@ export default function useGeoLocation({
     geolocationAPI.getCurrentPosition(handleSuccess, handleError);
   }, [geolocationAPI]);
 
-  useEffect(() => {
-    if (selectedCoordinates.lat !== null && selectedCoordinates.long !== null) {
-      setCoordinates(selectedCoordinates);
-    }
-  }, [selectedCoordinates]);
+  const coordinates =
+    selectedCoordinates.lat !== null && selectedCoordinates.lon !== null
+      ? selectedCoordinates
+      : geoCoordinates;
 
   return { coordinates, error };
 }

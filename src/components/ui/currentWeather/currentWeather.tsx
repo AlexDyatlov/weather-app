@@ -5,9 +5,7 @@ import { displayFullDate } from '../../../utils/displayDate';
 
 import { ICurrentWeather } from '../../../@types/currentWeather.interface';
 
-const CurrentWeather = ({ ...rest }: ICurrentWeather) => {
-  const data = rest as unknown as ICurrentWeather;
-
+const CurrentWeather = (data: ICurrentWeather) => {
   return (
     <>
       <Title className="mb-7 text-3xl font-medium" tag="div">

@@ -1,8 +1,6 @@
 import { IWeekWeather } from '../../../@types/weekWeather.interface';
 
-const FullDescriptionWeather = ({ ...rest }) => {
-  const item = rest as IWeekWeather;
-
+const FullDescriptionWeather = (item: IWeekWeather) => {
   return (
     <>
       <p>
