@@ -1,7 +1,9 @@
+import { IconName } from '../@types/icons';
+
 interface IWeatherCodeInfo {
   description: string;
-  icon: string;
-  nightIcon?: string;
+  icon: IconName;
+  nightIcon?: IconName;
 }
 
 const weatherCodeTable: Record<number, IWeatherCodeInfo> = {
@@ -52,7 +54,7 @@ function getWeatherCodeInfo(code: number): IWeatherCodeInfo {
   return weatherCodeTable[code] ?? fallbackWeatherCodeInfo;
 }
 
-export function getWeatherIcon(code: number, isDay: boolean): string {
+export function getWeatherIcon(code: number, isDay: boolean): IconName {
   const info = getWeatherCodeInfo(code);
   return (!isDay && info.nightIcon) || info.icon;
 }

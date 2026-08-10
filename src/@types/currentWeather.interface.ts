@@ -1,6 +1,8 @@
+import { IconName } from './icons';
+
 export interface IWeather {
   description: string;
-  icon: string;
+  icon: IconName;
 }
 
 export interface ICurrentWeather {

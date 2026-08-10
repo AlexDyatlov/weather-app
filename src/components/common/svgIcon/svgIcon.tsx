@@ -1,5 +1,7 @@
+import { IconName } from '../../../@types/icons';
+
 interface SvgIconProps {
-  name: string;
+  name: IconName;
   size: string;
   className?: string;
 }
